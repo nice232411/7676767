@@ -70,22 +70,14 @@ export function AddSessionModal({ onClose, onSuccess }: AddSessionModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Назначить сессию</h2>
-          <button
-            onClick={onClose}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <X size={20} />
-          </button>
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl">
+        <div className="p-6 border-b border-gray-200">
+          <h2 className="text-xl font-semibold text-gray-900">Добавить сессию</h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Клиент <span className="text-red-500">*</span>
-            </label>
+        <form onSubmit={handleSubmit} className="p-6">
+          <div className="mb-4">
+            <label className="block text-sm text-gray-600 mb-2">Клиент</label>
             <select
               required
               value={formData.client_id}
@@ -101,82 +93,70 @@ export function AddSessionModal({ onClose, onSuccess }: AddSessionModalProps) {
             </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Дата <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="date"
-              required
-              value={formData.session_date}
-              onChange={(e) => setFormData({ ...formData, session_date: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Время <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="time"
-              required
-              value={formData.session_time}
-              onChange={(e) => setFormData({ ...formData, session_time: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Длительность (минуты)
-            </label>
-            <input
-              type="number"
-              value={formData.duration}
-              onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
-              min="15"
-              step="15"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Тип сессии</label>
-            <input
-              type="text"
+          <div className="mb-4">
+            <label className="block text-sm text-gray-600 mb-2">Тип сессии</label>
+            <select
               value={formData.session_type}
               onChange={(e) => setFormData({ ...formData, session_type: e.target.value })}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
-              placeholder="Активная сессия"
-            />
+            >
+              <option value="Активная сессия">Выберите тип сессии</option>
+              <option value="Активная сессия">Активная сессия</option>
+              <option value="Консультация">Консультация</option>
+              <option value="Терапия">Терапия</option>
+            </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Комментарий</label>
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label className="block text-sm text-gray-600 mb-2">Дата</label>
+              <input
+                type="date"
+                required
+                value={formData.session_date}
+                onChange={(e) => setFormData({ ...formData, session_date: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-600 mb-2">Время</label>
+              <input
+                type="time"
+                required
+                value={formData.session_time}
+                onChange={(e) => setFormData({ ...formData, session_time: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="mb-6">
+            <label className="block text-sm text-gray-600 mb-2">Комментарий</label>
             <textarea
               value={formData.comment}
               onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
               rows={3}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none resize-none"
-              placeholder="Дополнительная информация о сессии"
+              placeholder="Комментарий"
             />
           </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              className="text-red-500 hover:text-red-600 text-sm flex items-center gap-2"
             >
-              Отмена
+              <span>←</span>
+              <span>отмена</span>
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors disabled:opacity-50"
+              className="px-8 py-2.5 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors disabled:opacity-50"
             >
-              {loading ? 'Добавление...' : 'Назначить'}
+              {loading ? 'Создание...' : 'Создать'}
             </button>
           </div>
         </form>

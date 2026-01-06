@@ -9,11 +9,13 @@ interface DashboardStats {
   totalRevenue: number;
 }
 
-interface Activity {
+interface Client {
   id: string;
-  clientName: string;
-  sessionType: string;
-  payment: string;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  comment: string;
+  created_at: string;
 }
 
 export function Dashboard() {
@@ -23,13 +25,13 @@ export function Dashboard() {
     totalSessions: 0,
     totalRevenue: 0,
   });
-  const [activities, setActivities] = useState<Activity[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
   const [period, setPeriod] = useState<'day' | 'week' | 'month' | 'year' | 'custom'>('month');
 
   useEffect(() => {
     if (user) {
       loadStats();
-      loadActivities();
+      loadClients();
     }
   }, [user, period]);
 
@@ -70,26 +72,18 @@ export function Dashboard() {
     });
   };
 
-  const loadActivities = async () => {
+  const loadClients = async () => {
     if (!user) return;
 
-    const { data: sessions } = await supabase
-      .from('sessions')
-      .select('id, session_type, clients(full_name), payments(amount, currency)')
+    const { data, error } = await supabase
+      .from('clients')
+      .select('*')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
-      .limit(9);
+      .limit(10);
 
-    if (sessions) {
-      const mapped = sessions.map((s: any) => ({
-        id: s.id,
-        clientName: s.clients?.full_name || 'Неизвестно',
-        sessionType: s.session_type || 'Активная сессия',
-        payment: s.payments?.[0]
-          ? `${s.payments[0].amount} ${s.payments[0].currency}`
-          : '2 000 USD',
-      }));
-      setActivities(mapped);
+    if (!error && data) {
+      setClients(data);
     }
   };
 
@@ -155,23 +149,30 @@ export function Dashboard() {
           <table className="w-full">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-600">Клиент</th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-600">Сессия</th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-600">Оплаты</th>
+                <th className="px-6 py-4 text-left text-sm font-medium text-gray-600">ФИО</th>
+                <th className="px-6 py-4 text-left text-sm font-medium text-gray-600">Телефон</th>
+                <th className="px-6 py-4 text-left text-sm font-medium text-gray-600">Email</th>
+                <th className="px-6 py-4 text-left text-sm font-medium text-gray-600">Комментарий</th>
                 <th className="px-6 py-4"></th>
               </tr>
             </thead>
             <tbody>
-              {activities.map((activity) => (
-                <tr key={activity.id} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="px-6 py-4 text-sm text-gray-900">{activity.clientName}</td>
+              {clients.map((client) => (
+                <tr key={client.id} className="border-b border-gray-100 hover:bg-gray-50">
+                  <td className="px-6 py-4 text-sm text-gray-900">{client.full_name}</td>
+                  <td className="px-6 py-4 text-sm text-gray-900">{client.phone || 'Не указан'}</td>
                   <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                      <span className="text-sm text-gray-900">{activity.sessionType}</span>
-                    </div>
+                    {client.email ? (
+                      <a href={`mailto:${client.email}`} className="text-sm text-teal-500 hover:text-teal-600">
+                        {client.email}
+                      </a>
+                    ) : (
+                      <span className="text-sm text-gray-400">Не указан</span>
+                    )}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-900">{activity.payment}</td>
+                  <td className="px-6 py-4 text-sm text-gray-600">
+                    {client.comment || 'Нет комментария'}
+                  </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <button className="p-1.5 text-gray-400 hover:text-teal-600 transition-colors">
